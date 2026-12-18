@@ -8,7 +8,7 @@ import statsmodels.api as sm
 
 INPUT_FEATURE_PATH = "data/processed/02_feature_matrix.csv"
 OUTPUT_DIR = "reports/figures"
-TARGET_ZIP = "06608"  # Bridgeport, CT
+TARGET_ZIP = "06608"
 
 plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
 NAVY = "#1B3962"
@@ -32,7 +32,6 @@ def generate_visualizations():
         labels=['Q1 (Lowest)', 'Q2 (Mid-Low)', 'Q3 (Mid-High)', 'Q4 (Highest)']
     )
 
-    # Calculate actual OLS parameters on 0-100 percentage scale
     df_valid = df.dropna(subset=['eitc_rate_pct', 'paid_prep_rate_pct']).copy()
     X_ols = sm.add_constant(df_valid['eitc_rate_pct'])
     model = sm.OLS(df_valid['paid_prep_rate_pct'], X_ols).fit()
@@ -41,10 +40,7 @@ def generate_visualizations():
     r2 = model.rsquared
     pval = model.f_pvalue
 
-    # -------------------------------------------------------------------------
-    # FIGURE 1: BIVARIATE OLS SCATTER PLOT
-    # -------------------------------------------------------------------------
-    print("[*] Generating Figure 1: Bivariate OLS Scatter Plot...")
+    print("Generating Figure 1: Bivariate OLS Scatter Plot...")
     fig, ax = plt.subplots(figsize=(9.5, 6), dpi=300)
 
     sns.scatterplot(
@@ -90,9 +86,8 @@ def generate_visualizations():
     stats_text = (
         "Univariate OLS Fit Metrics:\n"
         f"PaidPrepRate = {b0:.2f} + {b1:.2f} × (EITC_Rate)\n"
-        f"R² = {r2:.4f} | p = {pval:.4f}\n"
-        "Econometric Note: Low R² indicates Omitted\n"
-        "Variable Bias (OVB) in simple bivariate model."
+        f"R² = {r2:.4f} | p = {pval:.2e}\n"
+        "Note: Exploratory bivariate association only. Low R^2 reflects unmeasured factors.\n"
     )
     ax.text(
         0.03, 0.93, stats_text,
@@ -107,18 +102,15 @@ def generate_visualizations():
     ax.set_ylabel("Paid Tax Preparer Reliance Rate (% of Total Filers)", fontsize=10, fontweight='bold', color=SLATE)
     ax.legend(loc='lower right', frameon=True)
     
-    plt.figtext(0.1, 0.01, "*Source: IRS SOI Line-Item Tax Data (2021) & US Census Bureau ACS 5-Year Estimates", fontsize=8, color=SLATE, style='italic')
+    plt.figtext(0.1, 0.01, "*Source: IRS SOI Line Item Tax Data (2021) & US Census Bureau ACS 5 Year Estimates", fontsize=8, color=SLATE, style='italic')
 
     fig1_path = os.path.join(OUTPUT_DIR, "fig1_regression_plot.png")
     plt.tight_layout(rect=[0, 0.03, 1, 1])
     plt.savefig(fig1_path, dpi=300)
     plt.close()
-    print(f"[+] Saved Figure 1: {fig1_path}")
+    print(f"Saved Figure 1: {fig1_path}")
 
-    # -------------------------------------------------------------------------
-    # FIGURE 2: CAPITAL LEAKAGE BY EITC UTILIZATION QUARTILE
-    # -------------------------------------------------------------------------
-    print("[*] Generating Figure 2: Capital Leakage Bar Chart...")
+    print("Generating Figure 2: Modeled Potential Tax Preparation Expenditure Bar Chart...")
     
     quartile_summary = df.groupby('eitc_quartile', observed=False)['capital_leakage_dollars'].sum().reset_index()
     total_leakage = quartile_summary['capital_leakage_dollars'].sum()
@@ -128,14 +120,14 @@ def generate_visualizations():
     colors = [SLATE, SLATE, SLATE, CRIMSON] 
     bars = ax.bar(
         quartile_summary['eitc_quartile'],
-        quartile_summary['capital_leakage_dollars'] / 1000.0,
+        quartile_summary['capital_leakage_dollars'] / 1_000_000.0,
         color=colors,
         width=0.55
     )
 
     for bar in bars:
         height = bar.get_height()
-        val_dollars = height * 1000.0
+        val_dollars = height * 1_000_000.0
         pct_share = (val_dollars / total_leakage) * 100 if total_leakage > 0 else 0
         ax.annotate(
             f"${val_dollars:,.0f}\n({pct_share:.1f}% Share)",
@@ -147,16 +139,16 @@ def generate_visualizations():
             color=NAVY
         )
 
-    ax.set_title("Estimated EITC Capital Leakage to Commercial Preparers by Tier ($)", fontsize=12, fontweight='bold', pad=15, color=NAVY)
+    ax.set_title("Estimated Potential Commercial Tax Prep Expenditures by EITC Quartile ($250 Scenario)", fontsize=12, fontweight='bold', pad=15, color=NAVY)
     ax.set_xlabel("EITC Utilization Quartile (Q1 = Lowest EITC, Q4 = Highest EITC)", fontsize=10, fontweight='bold', color=SLATE)
-    ax.set_ylabel("Total Estimated Capital Leakage ($ Thousands)", fontsize=10, fontweight='bold', color=SLATE)
-    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, pos: f'${x:,.0f}K'))
-    ax.set_ylim(0, max(quartile_summary['capital_leakage_dollars'] / 1000.0) * 1.25)
+    ax.set_ylabel("Modeled Potential Expenditure ($ Millions)", fontsize=10, fontweight='bold', color=SLATE)
+    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, pos: f'${x:,.0f}M'))
+    ax.set_ylim(0, max(quartile_summary['capital_leakage_dollars'] / 1_000_000.0) * 1.25)
     ax.yaxis.grid(True, linestyle='--', alpha=0.5)
 
-    plt.figtext(0.1, 0.01, "*Note: Capital leakage calculated assuming average commercial preparation fee of $250/return.", fontsize=8, color=SLATE, style='italic')
+    plt.figtext(0.1, 0.01, "Modeled Potential Tax Preparation Expenditures calculated assuming average commercial preparation fee of $250/return.", fontsize=8, color=SLATE, style='italic')
 
-    fig2_path = os.path.join(OUTPUT_DIR, "fig2_capital_leakage.png")
+    fig2_path = os.path.join(OUTPUT_DIR, "fig2_capEx.png")
     plt.tight_layout(rect=[0, 0.03, 1, 1])
     plt.savefig(fig2_path, dpi=300)
     plt.close()

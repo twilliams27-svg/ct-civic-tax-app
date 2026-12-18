@@ -1,21 +1,19 @@
 CIVIC DATA ECONOMICS: STATISTICAL & ECONOMETRIC SUMMARY
-========================================================
-
 Sample Size (N): 262 valid ZCTAs (Total Universe: 262)
 
 1. BIVARIATE REGRESSION SPECIFICATION:
-   Formula: PaidPrepRate = 53.2863 + 3.7532*(EITC_Rate)
-   Pearson r: 0.1370 (p = 2.6583e-02)
-   R-Squared: 0.0188 (3.2% explained variance)
-   Econometric Note: Significant p-value with low R² indicates severe Omitted Variable Bias (OVB).
+   Formula: PaidPrepRate = 59.2329 + -0.3791*(EITC_Rate)
+   Pearson r: -0.4245 (p = 6.9376e-13)
+   R-Squared: 0.1802 
+   Note: Bivariate association only (explains roughly 18% of variation). Does not establish causation or control for income/poverty.
 
-2. MULTIVARIATE REGRESSION SPECIFICATION (HC1 Robust SE):
-   Multivariate R-Squared: 0.0188 (Adjusted R²: 0.0150)
+2. BIVARIATE REGRESSION SPECIFICATION (HC1 Robust SE):
+   Multivariate R-Squared: 0.1802 (Adjusted R²: 0.1770)
    Coefficients & P-Values:
-     - const               :    53.2863  (p = 0.0000e+00)
-     - eitc_rate_pct       :     3.7532  (p = 1.7668e-02)
+     - const               :    59.2329  (p = 0.0000e+00)
+     - eitc_rate_pct       :    -0.3791  (p = 6.2358e-11)
 
-3. CAPITAL LEAKAGE TAKEAWAY:
-   Total State EITC Capital Leakage: $980,416.22
-   Q4 High-EITC Quartile Leakage:     $581,631.38 (59.3% of state total)
-   Policy Implication: Commercial tax prep fees act as a regressive levy concentrated in high-need ZCTAs.
+3. ESTIMATED POTENTIAL EXPENDITURE TAKEAWAYS:
+   Total Est. Potential Expenditure ($250 fee scenario): $34,685,148.31
+   Q4 High EITC Potential Expenditure:     $21,605,291.10 (62.3% of state total)
+   Note: Modeled estimate assuming EITC filers use paid preparers at the ZIP wide rate; not observed spending.
